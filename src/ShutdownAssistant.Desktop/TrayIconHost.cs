@@ -17,9 +17,9 @@ public sealed class TrayIconHost : IDisposable
             Visible = true,
             Icon = System.Drawing.SystemIcons.Application
         };
-        _icon.DoubleClick += (_, _) => ShowWindow();
+        _icon.DoubleClick += (_, _) => ShowMainWindow();
         _icon.ContextMenuStrip = new ContextMenuStrip();
-        _icon.ContextMenuStrip.Items.Add("打开", null, (_, _) => ShowWindow());
+        _icon.ContextMenuStrip.Items.Add("打开", null, (_, _) => ShowMainWindow());
         _icon.ContextMenuStrip.Items.Add("退出", null, (_, _) =>
         {
             _icon.Visible = false;
@@ -29,17 +29,24 @@ public sealed class TrayIconHost : IDisposable
         _window.StateChanged += (_, _) =>
         {
             if (_window.WindowState == WindowState.Minimized)
-            {
                 _window.Hide();
-            }
         };
     }
 
-    private void ShowWindow()
+    public void ShowMainWindow()
     {
+        if (!_window.Dispatcher.CheckAccess())
+        {
+            _window.Dispatcher.Invoke(ShowMainWindow);
+            return;
+        }
+
         _window.Show();
         _window.WindowState = WindowState.Normal;
         _window.Activate();
+        _window.Topmost = true;
+        _window.Topmost = false;
+        _window.Focus();
     }
 
     public void Dispose() => _icon.Dispose();

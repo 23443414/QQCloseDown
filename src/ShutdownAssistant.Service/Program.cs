@@ -20,6 +20,7 @@ builder.Services.AddSingleton<AuditRepository>();
 builder.Services.AddSingleton<PlanStateMachine>();
 builder.Services.AddSingleton<TotpVerifier>();
 builder.Services.AddSingleton<PairingSession>();
+builder.Services.AddSingleton<PendingInputSession>();
 builder.Services.AddSingleton<SharedConsentGate>();
 builder.Services.AddSingleton<IShutdownExecutor, ShutdownExecutor>();
 builder.Services.AddSingleton<RequestHandler>();

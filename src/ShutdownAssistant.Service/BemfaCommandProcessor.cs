@@ -7,7 +7,7 @@ using ShutdownAssistant.QQ;
 namespace ShutdownAssistant.Service;
 
 /// <summary>
-/// Parses Bemfa MQTT text with the same grammar as QQ; maps on/off for voice assistants.
+/// Parses Bemfa MQTT text with the same numeric menu as QQ.
 /// </summary>
 public sealed class BemfaCommandProcessor(
     PlanRepository plans,
@@ -30,20 +30,28 @@ public sealed class BemfaCommandProcessor(
         var normalized = text.Trim();
         if (normalized.Equals("off", StringComparison.OrdinalIgnoreCase) ||
             normalized.Equals("关机", StringComparison.OrdinalIgnoreCase))
-            normalized = "立即关机";
+            normalized = "1";
         if (normalized.Equals("on", StringComparison.OrdinalIgnoreCase))
-            return Status();
+            normalized = "4";
 
         var parsed = QqMessageParser.Parse(normalized);
+        var localNow = DateTimeOffset.Now;
         return parsed.Kind switch
         {
+            QqParseKind.Menu => QqCommandMenu.Text,
+            QqParseKind.Immediate => Schedule(PlanMode.Immediate, localNow.AddSeconds(30), localNow),
+            QqParseKind.Delay3 => Schedule(PlanMode.DelayMinutes, localNow.AddMinutes(3), localNow),
+            QqParseKind.DelayCustom when parsed.DelayMinutes is { } m =>
+                Schedule(PlanMode.DelayMinutes, localNow.AddMinutes(m), localNow),
+            QqParseKind.DelayCustom => "请发送：3 <分钟>，例如 3 30",
             QqParseKind.Status => Status(),
-            QqParseKind.Immediate => Schedule(PlanMode.Immediate, DateTimeOffset.Now.AddSeconds(30), DateTimeOffset.Now),
-            QqParseKind.Delay => Schedule(PlanMode.DelayMinutes, DateTimeOffset.Now.AddMinutes(parsed.DelayMinutes ?? 0), DateTimeOffset.Now),
-            QqParseKind.Absolute => Absolute(parsed, DateTimeOffset.Now),
-            QqParseKind.Cancel => Cancel(parsed, DateTimeOffset.Now),
-            QqParseKind.Confirm => Confirm(parsed, DateTimeOffset.Now),
-            _ => "未识别。可用：立即关机 / N分钟后关机 / 今天 HH:mm 关机 / 状态 / 取消 CODE"
+            QqParseKind.Cancel => Cancel(localNow),
+            QqParseKind.Absolute => Absolute(parsed, localNow),
+            QqParseKind.Pair or QqParseKind.PairPrompt or QqParseKind.BindPrompt or QqParseKind.BindLongTerm
+                => "巴法云入口无需配对/绑定。发 0 查看菜单。",
+            _ => string.IsNullOrWhiteSpace(parsed.Hint)
+                ? $"未识别。\n{QqCommandMenu.Text}"
+                : $"{parsed.Hint}\n\n{QqCommandMenu.Text}"
         };
     }
 
@@ -51,8 +59,8 @@ public sealed class BemfaCommandProcessor(
     {
         var plan = planQuery.GetActive();
         return plan is null
-            ? "当前无计划。"
-            : $"任务 {plan.TaskCode} 状态 {plan.Status} 执行 {plan.ExecuteAt:yyyy-MM-dd HH:mm:ss}";
+            ? "开关机状态：空闲（无关机计划）。"
+            : $"开关机状态：有计划 {plan.TaskCode}，{plan.Status}，执行 {plan.ExecuteAt:yyyy-MM-dd HH:mm:ss}。";
     }
 
     private string Absolute(QqParseResult parsed, DateTimeOffset now)
@@ -72,33 +80,22 @@ public sealed class BemfaCommandProcessor(
         var simulation = devices.IsSimulation(RequestHandler.DefaultDeviceId);
         var code = TaskCodeGenerator.Next();
         var plan = Plan.CreatePending(code, mode, executeAt, simulation, now);
-        // MQTT 快捷指令无 TOTP 通道：解析成功后自动确认。
         stateMachine.Confirm(plan, now);
         if (!plans.TryInsertActive(plan, "bemfa", "bemfa", out var error))
             return $"无法预约：{error}";
         audit.Write("bemfa_schedule", $"{code}@{executeAt:o}");
         log.LogInformation("Bemfa scheduled {Code}", code);
-        return $"已安排 {code}，执行 {executeAt:yyyy-MM-dd HH:mm}。取消请发：取消 {code}";
+        return $"已安排 {code}，执行 {executeAt:yyyy-MM-dd HH:mm}。发 5 可取消。";
     }
 
-    private string Cancel(QqParseResult parsed, DateTimeOffset now)
+    private string Cancel(DateTimeOffset now)
     {
         var plan = planQuery.GetActive();
-        if (plan is null || !string.Equals(plan.TaskCode, parsed.TaskCode, StringComparison.OrdinalIgnoreCase))
-            return "没有匹配任务。";
+        if (plan is null)
+            return "当前没有可取消的关机计划。";
         var result = stateMachine.Cancel(plan, now);
         plans.UpdateStatus(plan.TaskCode, plan.Status);
         audit.Write("bemfa_cancel", plan.TaskCode);
-        return result.Ok ? $"已取消 {plan.TaskCode}" : $"无法取消：{result.ErrorCode}";
-    }
-
-    private string Confirm(QqParseResult parsed, DateTimeOffset now)
-    {
-        var plan = planQuery.GetActive();
-        if (plan is null || !string.Equals(plan.TaskCode, parsed.TaskCode, StringComparison.OrdinalIgnoreCase))
-            return "没有待确认任务。";
-        var result = stateMachine.Confirm(plan, now);
-        plans.UpdateStatus(plan.TaskCode, plan.Status);
-        return result.Ok ? $"已确认 {plan.TaskCode}" : $"确认失败：{result.ErrorCode}";
+        return result.Ok ? $"已取消关机（{plan.TaskCode}）。" : $"无法取消：{result.ErrorCode}";
     }
 }

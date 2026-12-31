@@ -1,17 +1,28 @@
 <Window x:Class="ShutdownAssistant.Desktop.CountdownWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="关机倒计时" Height="240" Width="400"
-        WindowStartupLocation="CenterScreen" Topmost="True" ResizeMode="NoResize">
-  <StackPanel Margin="20" VerticalAlignment="Center">
-    <TextBlock x:Name="InfoText" FontSize="16" TextWrapping="Wrap"/>
-    <TextBlock x:Name="RemainText" FontSize="28" FontWeight="Bold" Margin="0,12,0,12" HorizontalAlignment="Center"/>
-    <TextBlock x:Name="ShareHint" Margin="0,0,0,8" TextWrapping="Wrap" Visibility="Collapsed"
-               Text="共享保护已开启：到点关机需先点「同意关机」。"/>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-      <Button x:Name="ConsentButton" Content="同意关机" Padding="12,8" Margin="0,0,8,0"
-              Visibility="Collapsed" Click="Consent_Click"/>
-      <Button Content="取消关机" Padding="12,8" Click="Cancel_Click"/>
-    </StackPanel>
-  </StackPanel>
+        Title="关机倒计时" Height="300" Width="420"
+        WindowStartupLocation="CenterScreen" Topmost="True" ResizeMode="NoResize"
+        Background="{DynamicResource AppBg}">
+  <Grid>
+    <Border Background="{DynamicResource AppBg}"/>
+    <Border Background="{DynamicResource AppScrim}"/>
+    <Border Style="{StaticResource DialogShell}" VerticalAlignment="Center">
+      <StackPanel>
+        <TextBlock x:Name="InfoText" FontSize="15" TextWrapping="Wrap"/>
+        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="14" Padding="18" Margin="0,14,0,12">
+          <TextBlock x:Name="RemainText" FontSize="36" FontWeight="SemiBold"
+                     HorizontalAlignment="Center"
+                     Foreground="{DynamicResource AccentDarkBrush}"/>
+        </Border>
+        <TextBlock x:Name="ShareHint" Style="{StaticResource MutedText}" Visibility="Collapsed"
+                   Text="共享保护已开启：到点关机需先点「同意关机」。"/>
+        <StackPanel Style="{StaticResource ActionRow}" HorizontalAlignment="Center">
+          <Button x:Name="ConsentButton" Content="同意关机" Style="{StaticResource PrimaryButton}"
+                  Visibility="Collapsed" Click="Consent_Click"/>
+          <Button Content="取消关机" Style="{StaticResource DangerButton}" Click="Cancel_Click"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>
