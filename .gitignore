@@ -1,0 +1,5 @@
+tmp/
+.superpowers/
+*.pid
+.DS_Store
+Thumbs.db
