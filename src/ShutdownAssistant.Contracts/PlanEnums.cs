@@ -41,5 +41,7 @@ public enum FixedAction
     QueryStatus = 5,
     ConfirmPending = 6,
     SetSimulationMode = 7,
-    EnableRealShutdown = 8
+    EnableRealShutdown = 8,
+    BeginPairing = 9,
+    ListMembers = 10
 }

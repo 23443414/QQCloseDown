@@ -29,6 +29,9 @@
       </WrapPanel>
       <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
                  Text="默认模拟：到点只写日志。真实关机仅影响之后新建的计划。"/>
+
+      <Separator Margin="0,12"/>
+      <Button Content="QQ 接入设置" Margin="0,8,0,0" Padding="10,6" HorizontalAlignment="Left" Click="Access_Click"/>
     </StackPanel>
   </DockPanel>
 </Window>

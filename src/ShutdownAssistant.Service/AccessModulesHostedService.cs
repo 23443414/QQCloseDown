@@ -6,12 +6,14 @@ namespace ShutdownAssistant.Service;
 public sealed class AccessModulesHostedService(
     QqAccessModule qq,
     BemfaAccessModule bemfa,
+    QqCommandProcessor qqCommands,
     ILogger<AccessModulesHostedService> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
+            qq.SetHandler((msg, _) => Task.FromResult(qqCommands.Handle(msg)));
             await qq.StartAsync(stoppingToken);
             await bemfa.StartAsync(stoppingToken);
         }
@@ -20,6 +22,13 @@ public sealed class AccessModulesHostedService(
             log.LogError(ex, "Access module startup failed");
         }
 
-        await Task.Delay(Timeout.Infinite, stoppingToken);
+        try
+        {
+            await Task.Delay(Timeout.Infinite, stoppingToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // shutdown
+        }
     }
 }

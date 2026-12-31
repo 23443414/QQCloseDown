@@ -2,6 +2,7 @@ using ShutdownAssistant.Contracts;
 using ShutdownAssistant.Core.Plans;
 using ShutdownAssistant.Core.Security;
 using ShutdownAssistant.Data.Repositories;
+using ShutdownAssistant.QQ;
 
 namespace ShutdownAssistant.Service;
 
@@ -9,7 +10,9 @@ public sealed class RequestHandler(
     PlanRepository plans,
     PlanQuery planQuery,
     DeviceRepository devices,
+    MemberRepository members,
     PlanStateMachine stateMachine,
+    PairingSession pairing,
     ILogger<RequestHandler> log)
 {
     public const string DefaultDeviceId = "local-device";
@@ -28,6 +31,8 @@ public sealed class RequestHandler(
                 FixedAction.ConfirmPending => Confirm(request),
                 FixedAction.SetSimulationMode => SetSimulation(request, simulation: true),
                 FixedAction.EnableRealShutdown => SetSimulation(request, simulation: false),
+                FixedAction.BeginPairing => BeginPairing(request),
+                FixedAction.ListMembers => ListMembers(request),
                 _ => Fail(request, "UNKNOWN_ACTION", "Unsupported action.")
             };
         }
@@ -126,6 +131,21 @@ public sealed class RequestHandler(
         devices.EnsureDevice(DefaultDeviceId, "本机", TimeZoneInfo.Local.Id);
         devices.SetSimulation(DefaultDeviceId, simulation);
         return new IpcResponse(request.RequestId, true, null, simulation ? "simulation" : "real", null);
+    }
+
+    private IpcResponse BeginPairing(IpcRequest request)
+    {
+        var code = pairing.Begin(TimeSpan.FromMinutes(2));
+        return new IpcResponse(request.RequestId, true, null, code, null);
+    }
+
+    private IpcResponse ListMembers(IpcRequest request)
+    {
+        var list = members.List();
+        var text = list.Count == 0
+            ? "暂无成员"
+            : string.Join("; ", list.Select(m => $"{m.SubjectId}:{m.Role}"));
+        return new IpcResponse(request.RequestId, true, null, text, null);
     }
 
     private static PlanSnapshot? Snapshot(Plan? plan) =>

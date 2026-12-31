@@ -32,6 +32,25 @@ public sealed class MemberRepository(AppDb db)
         return result is null ? null : (MemberRole)Convert.ToInt32(result);
     }
 
+    public byte[]? GetTotpSecretProtected(string subjectId)
+    {
+        using var cmd = db.Connection.CreateCommand();
+        cmd.CommandText = "SELECT totp_secret_protected FROM member WHERE subject_id=$s";
+        cmd.Parameters.AddWithValue("$s", subjectId);
+        return cmd.ExecuteScalar() as byte[];
+    }
+
+    public IReadOnlyList<(string SubjectId, MemberRole Role)> List()
+    {
+        using var cmd = db.Connection.CreateCommand();
+        cmd.CommandText = "SELECT subject_id, role FROM member ORDER BY id";
+        using var reader = cmd.ExecuteReader();
+        var list = new List<(string, MemberRole)>();
+        while (reader.Read())
+            list.Add((reader.GetString(0), (MemberRole)reader.GetInt32(1)));
+        return list;
+    }
+
     public void Delete(string subjectId)
     {
         using var cmd = db.Connection.CreateCommand();

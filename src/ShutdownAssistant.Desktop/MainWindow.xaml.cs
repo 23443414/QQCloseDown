@@ -58,6 +58,12 @@ public partial class MainWindow : Window
             await SendAsync(FixedAction.EnableRealShutdown);
     }
 
+    private void Access_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new AccessSettingsWindow { Owner = this };
+        win.ShowDialog();
+    }
+
     private async Task SendAsync(FixedAction action, int? delayMinutes = null)
     {
         try
