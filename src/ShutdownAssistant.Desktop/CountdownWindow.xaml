@@ -1,0 +1,11 @@
+<Window x:Class="ShutdownAssistant.Desktop.CountdownWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关机倒计时" Height="200" Width="360"
+        WindowStartupLocation="CenterScreen" Topmost="True" ResizeMode="NoResize">
+  <StackPanel Margin="20" VerticalAlignment="Center">
+    <TextBlock x:Name="InfoText" FontSize="16" TextWrapping="Wrap"/>
+    <TextBlock x:Name="RemainText" FontSize="28" FontWeight="Bold" Margin="0,12,0,12" HorizontalAlignment="Center"/>
+    <Button Content="取消关机" Padding="12,8" Click="Cancel_Click"/>
+  </StackPanel>
+</Window>

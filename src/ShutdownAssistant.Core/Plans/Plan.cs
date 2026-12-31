@@ -38,4 +38,16 @@ public sealed class Plan
     internal void SetStatus(PlanStatus status) => Status = status;
 
     internal void SetExecuteAt(DateTimeOffset executeAt) => ExecuteAt = executeAt;
+
+    public static Plan Restore(
+        string taskCode,
+        PlanMode mode,
+        DateTimeOffset? executeAt,
+        bool simulation,
+        DateTimeOffset createdAt,
+        PlanStatus status)
+    {
+        var plan = new Plan(taskCode, mode, executeAt, simulation, createdAt, status);
+        return plan;
+    }
 }

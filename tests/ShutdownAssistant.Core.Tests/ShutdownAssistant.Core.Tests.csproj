@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShutdownAssistant.Core\ShutdownAssistant.Core.csproj" />
     <ProjectReference Include="..\..\src\ShutdownAssistant.Contracts\ShutdownAssistant.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\ShutdownAssistant.QQ\ShutdownAssistant.QQ.csproj" />
   </ItemGroup>
 
 </Project>
