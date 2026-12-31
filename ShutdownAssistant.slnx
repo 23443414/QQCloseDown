@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShutdownAssistant.Bemfa/ShutdownAssistant.Bemfa.csproj" />
+    <Project Path="src/ShutdownAssistant.Contracts/ShutdownAssistant.Contracts.csproj" />
+    <Project Path="src/ShutdownAssistant.Core/ShutdownAssistant.Core.csproj" />
+    <Project Path="src/ShutdownAssistant.Data/ShutdownAssistant.Data.csproj" />
+    <Project Path="src/ShutdownAssistant.Desktop/ShutdownAssistant.Desktop.csproj" />
+    <Project Path="src/ShutdownAssistant.Ipc/ShutdownAssistant.Ipc.csproj" />
+    <Project Path="src/ShutdownAssistant.QQ/ShutdownAssistant.QQ.csproj" />
+    <Project Path="src/ShutdownAssistant.Service/ShutdownAssistant.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShutdownAssistant.Core.Tests/ShutdownAssistant.Core.Tests.csproj" />
+    <Project Path="tests/ShutdownAssistant.Data.Tests/ShutdownAssistant.Data.Tests.csproj" />
+  </Folder>
+</Solution>
