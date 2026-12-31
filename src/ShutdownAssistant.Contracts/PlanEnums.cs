@@ -44,5 +44,14 @@ public enum FixedAction
     EnableRealShutdown = 8,
     BeginPairing = 9,
     ListMembers = 10,
-    EnterMaintenance = 11
+    EnterMaintenance = 11,
+    ScheduleRecurringDaily = 12,
+    SetSharedProtection = 13,
+    ResetOwnership = 14,
+    RevokeMember = 15,
+    SetMemberRole = 16,
+    SetDeviceName = 17,
+    ExitMaintenance = 18,
+    QueryAudit = 19,
+    SetAccessKind = 20
 }

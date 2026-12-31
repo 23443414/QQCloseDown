@@ -20,24 +20,34 @@ public partial class BemfaSettingsWindow : Window
         CmdTopicBox.Text = options.CmdTopic;
         AckTopicBox.Text = options.AckTopic;
         StatusText.Text = options.IsConfigured
-            ? "已配置（MQTT 实连接尚未启用，仅本地模拟投递可用）。"
+            ? "已配置。服务启动后会连接 MQTT TLS（bemfa.com:9503）。"
             : "未配置。";
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private async void Save_Click(object sender, RoutedEventArgs e)
     {
         try
         {
+            var uid = UidBox.Password.Trim();
             var options = new BemfaOptions
             {
-                Uid = UidBox.Password.Trim(),
-                ClientId = ClientIdBox.Text.Trim(),
+                Uid = uid,
+                ClientId = string.IsNullOrWhiteSpace(ClientIdBox.Text) ? uid : ClientIdBox.Text.Trim(),
                 CmdTopic = string.IsNullOrWhiteSpace(CmdTopicBox.Text) ? "pcCmd01" : CmdTopicBox.Text.Trim(),
                 AckTopic = string.IsNullOrWhiteSpace(AckTopicBox.Text) ? "pcAck01" : AckTopicBox.Text.Trim()
             };
             BemfaConfigStore.Save(options);
+            if (options.IsConfigured)
+            {
+                await _ipc.SendAsync(new IpcRequest(
+                    Guid.NewGuid().ToString("N"),
+                    FixedAction.SetAccessKind,
+                    null, null, null, null, Environment.UserName,
+                    nameof(AccessKind.Bemfa)));
+            }
+
             StatusText.Text = options.IsConfigured
-                ? "已保存。入口将在下次服务启动时读取；可用「模拟投递」验证本机状态机。"
+                ? "已保存并把入口设为 Bemfa。请重启 ShutdownAssistant.Service 以连接 MQTT。"
                 : "已保存空配置（不会连接）。";
         }
         catch (Exception ex)

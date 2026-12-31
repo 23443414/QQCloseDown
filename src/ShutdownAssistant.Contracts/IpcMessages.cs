@@ -7,7 +7,8 @@ public sealed record IpcRequest(
     int? DelayMinutes,
     DateTimeOffset? ExecuteAt,
     string? TotpCode,
-    string? OperatorId);
+    string? OperatorId,
+    string? Payload = null);
 
 public sealed record PlanSnapshot(
     string TaskCode,

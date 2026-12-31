@@ -26,7 +26,7 @@ public partial class AccessSettingsWindow : Window
         }
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private async void Save_Click(object sender, RoutedEventArgs e)
     {
         try
         {
@@ -35,7 +35,12 @@ public partial class AccessSettingsWindow : Window
                 AppId = AppIdBox.Text.Trim(),
                 AppSecret = AppSecretBox.Password
             });
-            StatusText.Text = "已保存。请重启 ShutdownAssistant.Service 后生效。";
+            await _ipc.SendAsync(new IpcRequest(
+                Guid.NewGuid().ToString("N"),
+                FixedAction.SetAccessKind,
+                null, null, null, null, Environment.UserName,
+                nameof(AccessKind.Qq)));
+            StatusText.Text = "已保存并把入口设为 QQ。请重启 ShutdownAssistant.Service 后生效。";
         }
         catch (Exception ex)
         {
@@ -72,6 +77,31 @@ public partial class AccessSettingsWindow : Window
         catch (Exception ex)
         {
             MembersText.Text = ex.Message;
+        }
+    }
+
+    private async void Revoke_Click(object sender, RoutedEventArgs e)
+    {
+        var subject = RevokeBox.Text.Trim();
+        if (string.IsNullOrEmpty(subject))
+        {
+            StatusText.Text = "请填写要撤权的 SubjectId。";
+            return;
+        }
+
+        try
+        {
+            var response = await _ipc.SendAsync(new IpcRequest(
+                Guid.NewGuid().ToString("N"),
+                FixedAction.RevokeMember,
+                null, null, null, null, Environment.UserName,
+                subject));
+            StatusText.Text = response.Ok ? $"已撤权 {subject}" : $"{response.ErrorCode}: {response.Message}";
+            Members_Click(sender, e);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = ex.Message;
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿<Window x:Class="ShutdownAssistant.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Windows 关机助手" Height="460" Width="640"
+        Title="Windows 关机助手" Height="640" Width="700"
         WindowStartupLocation="CenterScreen">
   <DockPanel Margin="16">
     <StatusBar DockPanel.Dock="Bottom">
@@ -10,33 +10,66 @@
       </StatusBarItem>
     </StatusBar>
 
-    <StackPanel>
-      <TextBlock FontSize="22" FontWeight="SemiBold" Text="本机定时"/>
-      <TextBlock x:Name="PlanText" Margin="0,12,0,16" TextWrapping="Wrap" Text="当前无计划"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock FontSize="22" FontWeight="SemiBold" Text="本机定时"/>
+        <TextBlock x:Name="PlanText" Margin="0,12,0,8" TextWrapping="Wrap" Text="当前无计划"/>
+        <TextBlock x:Name="MetaText" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="#555"/>
 
-      <WrapPanel>
-        <Button Content="立即关机(30秒)" Margin="0,0,8,8" Padding="10,6" Click="Immediate_Click"/>
-        <Button Content="延迟 2 分钟" Margin="0,0,8,8" Padding="10,6" Click="Delay2_Click"/>
-        <Button Content="取消计划" Margin="0,0,8,8" Padding="10,6" Click="Cancel_Click"/>
-        <Button Content="刷新状态" Margin="0,0,8,8" Padding="10,6" Click="Refresh_Click"/>
-      </WrapPanel>
+        <WrapPanel>
+          <Button Content="立即关机(30秒)" Margin="0,0,8,8" Padding="10,6" Click="Immediate_Click"/>
+          <Button Content="取消计划" Margin="0,0,8,8" Padding="10,6" Click="Cancel_Click"/>
+          <Button Content="刷新状态" Margin="0,0,8,8" Padding="10,6" Click="Refresh_Click"/>
+        </WrapPanel>
 
-      <Separator Margin="0,8"/>
-      <TextBlock Text="安全模式" FontWeight="SemiBold"/>
-      <WrapPanel Margin="0,8,0,0">
-        <Button Content="模拟模式" Margin="0,0,8,8" Padding="10,6" Click="Sim_Click"/>
-        <Button Content="开启真实关机" Margin="0,0,8,8" Padding="10,6" Click="Real_Click"/>
-      </WrapPanel>
-      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
-                 Text="默认模拟：到点只写日志。真实关机仅影响之后新建的计划。"/>
+        <Grid Margin="0,4,0,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="延迟关机（1–1440 分钟）"/>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+              <TextBox x:Name="DelayBox" Width="80" Text="2"/>
+              <Button Content="预约延迟" Margin="8,0,0,0" Padding="10,4" Click="DelayCustom_Click"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="24,0,0,0">
+            <TextBlock Text="定点 / 每日重复（本地时区）"/>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+              <TextBox x:Name="TimeBox" Width="70" Text="23:30"/>
+              <Button Content="定点关机" Margin="8,0,0,0" Padding="10,4" Click="Absolute_Click"/>
+              <Button Content="每日重复" Margin="8,0,0,0" Padding="10,4" Click="Recurring_Click"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
 
-      <Separator Margin="0,12"/>
-      <TextBlock Text="远程入口" FontWeight="SemiBold"/>
-      <WrapPanel Margin="0,8,0,0">
-        <Button Content="QQ 接入设置" Margin="0,0,8,8" Padding="10,6" Click="Access_Click"/>
-        <Button Content="巴法云设置" Margin="0,0,8,8" Padding="10,6" Click="Bemfa_Click"/>
-        <Button Content="进入维护模式" Margin="0,0,8,8" Padding="10,6" Click="Maintain_Click"/>
-      </WrapPanel>
-    </StackPanel>
+        <Separator Margin="0,8"/>
+        <TextBlock Text="安全模式" FontWeight="SemiBold"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Content="模拟模式" Margin="0,0,8,8" Padding="10,6" Click="Sim_Click"/>
+          <Button Content="开启真实关机" Margin="0,0,8,8" Padding="10,6" Click="Real_Click"/>
+          <Button Content="共享保护 开" Margin="0,0,8,8" Padding="10,6" Click="ShareOn_Click"/>
+          <Button Content="共享保护 关" Margin="0,0,8,8" Padding="10,6" Click="ShareOff_Click"/>
+        </WrapPanel>
+        <TextBlock Margin="0,0,0,0" TextWrapping="Wrap"
+                   Text="默认模拟：到点只写日志。真实关机仅影响之后新建的计划。共享保护开启后，到点前需本机确认同意。"/>
+
+        <Separator Margin="0,12"/>
+        <TextBlock Text="远程入口与维护" FontWeight="SemiBold"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Content="QQ 接入设置" Margin="0,0,8,8" Padding="10,6" Click="Access_Click"/>
+          <Button Content="巴法云设置" Margin="0,0,8,8" Padding="10,6" Click="Bemfa_Click"/>
+          <Button Content="进入维护" Margin="0,0,8,8" Padding="10,6" Click="Maintain_Click"/>
+          <Button Content="退出维护" Margin="0,0,8,8" Padding="10,6" Click="ExitMaintain_Click"/>
+          <Button Content="重置所有权" Margin="0,0,8,8" Padding="10,6" Click="Reset_Click"/>
+          <Button Content="审计日志" Margin="0,0,8,8" Padding="10,6" Click="Audit_Click"/>
+        </WrapPanel>
+
+        <TextBlock Margin="0,8,0,0" FontWeight="SemiBold" Text="最近审计"/>
+        <TextBox x:Name="AuditBox" Height="120" Margin="0,8,0,0" IsReadOnly="True"
+                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"/>
+      </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </Window>

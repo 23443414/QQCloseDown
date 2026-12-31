@@ -1,13 +1,13 @@
 <Window x:Class="ShutdownAssistant.Desktop.AccessSettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="QQ 接入设置" Height="480" Width="560"
+        Title="QQ 接入设置" Height="540" Width="560"
         WindowStartupLocation="CenterOwner">
   <ScrollViewer Margin="16">
     <StackPanel>
       <TextBlock FontSize="18" FontWeight="SemiBold" Text="QQ 机器人"/>
       <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
-                 Text="填写开放平台 AppID / AppSecret。保存后请重启后台服务以连接 Gateway。"/>
+                 Text="填写开放平台 AppID / AppSecret。保存后请重启后台服务以连接 Gateway。与巴法云互斥：启用 QQ 会把入口设为 Qq。"/>
       <TextBlock Margin="0,12,0,0" Text="AppID"/>
       <TextBox x:Name="AppIdBox" Margin="0,4,0,0"/>
       <TextBlock Margin="0,8,0,0" Text="AppSecret"/>
@@ -25,6 +25,10 @@
       <TextBlock FontSize="16" FontWeight="SemiBold" Text="成员"/>
       <Button Content="刷新成员列表" Margin="0,8,0,0" Width="120" HorizontalAlignment="Left" Click="Members_Click"/>
       <TextBlock x:Name="MembersText" Margin="0,8,0,0" TextWrapping="Wrap"/>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+        <TextBox x:Name="RevokeBox" Width="280" ToolTip="SubjectId"/>
+        <Button Content="撤权" Margin="8,0,0,0" Padding="10,4" Click="Revoke_Click"/>
+      </StackPanel>
       <TextBlock x:Name="StatusText" Margin="0,16,0,0" TextWrapping="Wrap"/>
     </StackPanel>
   </ScrollViewer>

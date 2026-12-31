@@ -87,10 +87,24 @@ public partial class WizardWindow : Window
         }
 
         NextButton.IsEnabled = false;
-        _status.Text = "正在预约模拟关机…";
+        _status.Text = "正在保存设备名并预约模拟关机…";
         try
         {
             var ipc = new DesktopIpc();
+            var name = string.IsNullOrWhiteSpace(_nameBox.Text) ? "本机" : _nameBox.Text.Trim();
+            var rename = await ipc.SendAsync(new IpcRequest(
+                Guid.NewGuid().ToString("N"),
+                FixedAction.SetDeviceName,
+                null, null, null, null,
+                "wizard",
+                name));
+            if (!rename.Ok)
+            {
+                _status.Text = $"命名失败：{rename.ErrorCode} {rename.Message}\n请先启动后台服务再试。";
+                NextButton.IsEnabled = true;
+                return;
+            }
+
             var response = await ipc.SendAsync(new IpcRequest(
                 Guid.NewGuid().ToString("N"),
                 FixedAction.ScheduleDelay,
@@ -108,7 +122,7 @@ public partial class WizardWindow : Window
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(WizardDonePath)!);
-            await File.WriteAllTextAsync(WizardDonePath, _nameBox.Text.Trim());
+            await File.WriteAllTextAsync(WizardDonePath, name);
             DialogResult = true;
             Close();
         }

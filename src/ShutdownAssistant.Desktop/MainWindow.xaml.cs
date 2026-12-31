@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Globalization;
+using System.Windows;
 using System.Windows.Threading;
 using ShutdownAssistant.Contracts;
 using ShutdownAssistant.Desktop.Services;
@@ -15,6 +16,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer;
     private CountdownWindow? _countdown;
     private string? _lastShownCode;
+    private bool _sharedProtection;
 
     public MainWindow()
     {
@@ -26,17 +28,43 @@ public partial class MainWindow : Window
             _timer.Start();
             await RefreshAsync();
         };
-        Closing += (_, e) =>
-        {
-            // Minimize-to-tray behavior is handled by TrayIconHost when available.
-        };
     }
 
     private async void Immediate_Click(object sender, RoutedEventArgs e)
         => await SendAsync(FixedAction.ScheduleImmediate);
 
-    private async void Delay2_Click(object sender, RoutedEventArgs e)
-        => await SendAsync(FixedAction.ScheduleDelay, delayMinutes: 2);
+    private async void DelayCustom_Click(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(DelayBox.Text.Trim(), out var minutes) || minutes is < 1 or > 1440)
+        {
+            MessageBox.Show("请输入 1–1440 之间的整数分钟。", "延迟无效");
+            return;
+        }
+
+        await SendAsync(FixedAction.ScheduleDelay, delayMinutes: minutes);
+    }
+
+    private async void Absolute_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryParseLocalTime(TimeBox.Text, out var executeAt))
+        {
+            MessageBox.Show("时间格式应为 HH:mm，例如 23:30。", "定点无效");
+            return;
+        }
+
+        await SendAsync(FixedAction.ScheduleAbsolute, executeAt: executeAt);
+    }
+
+    private async void Recurring_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryParseLocalTime(TimeBox.Text, out var executeAt))
+        {
+            MessageBox.Show("时间格式应为 HH:mm，例如 23:30。", "重复无效");
+            return;
+        }
+
+        await SendAsync(FixedAction.ScheduleRecurringDaily, executeAt: executeAt);
+    }
 
     private async void Cancel_Click(object sender, RoutedEventArgs e)
         => await SendAsync(FixedAction.Cancel);
@@ -57,6 +85,12 @@ public partial class MainWindow : Window
         if (confirm == MessageBoxResult.Yes)
             await SendAsync(FixedAction.EnableRealShutdown);
     }
+
+    private async void ShareOn_Click(object sender, RoutedEventArgs e)
+        => await SendAsync(FixedAction.SetSharedProtection, payload: "1");
+
+    private async void ShareOff_Click(object sender, RoutedEventArgs e)
+        => await SendAsync(FixedAction.SetSharedProtection, payload: "0");
 
     private void Access_Click(object sender, RoutedEventArgs e)
     {
@@ -82,7 +116,42 @@ public partial class MainWindow : Window
         await SendAsync(FixedAction.EnterMaintenance);
     }
 
-    private async Task SendAsync(FixedAction action, int? delayMinutes = null)
+    private async void ExitMaintain_Click(object sender, RoutedEventArgs e)
+        => await SendAsync(FixedAction.ExitMaintenance);
+
+    private async void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = MessageBox.Show(
+            "将清除全部成员、取消活动计划，并回到模拟/无远程入口。确定？",
+            "重置所有权",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes)
+            return;
+        await SendAsync(FixedAction.ResetOwnership);
+    }
+
+    private async void Audit_Click(object sender, RoutedEventArgs e)
+        => await LoadAuditAsync();
+
+    private static bool TryParseLocalTime(string text, out DateTimeOffset executeAt)
+    {
+        executeAt = default;
+        if (!TimeOnly.TryParseExact(text.Trim(), new[] { "H:mm", "HH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+            return false;
+
+        var now = DateTimeOffset.Now;
+        executeAt = new DateTimeOffset(now.Year, now.Month, now.Day, time.Hour, time.Minute, 0, now.Offset);
+        if (executeAt <= now.AddMinutes(1))
+            executeAt = executeAt.AddDays(1);
+        return true;
+    }
+
+    private async Task SendAsync(
+        FixedAction action,
+        int? delayMinutes = null,
+        DateTimeOffset? executeAt = null,
+        string? payload = null)
     {
         try
         {
@@ -91,15 +160,32 @@ public partial class MainWindow : Window
                 action,
                 null,
                 delayMinutes,
+                executeAt,
                 null,
-                null,
-                Environment.UserName));
+                Environment.UserName,
+                payload));
             StatusText.Text = response.Ok ? "就绪" : $"{response.ErrorCode}: {response.Message}";
             await RefreshAsync();
         }
         catch (Exception ex)
         {
             StatusText.Text = $"服务未连接：{ex.Message}";
+        }
+    }
+
+    private async Task LoadAuditAsync()
+    {
+        try
+        {
+            var response = await _ipc.SendAsync(new IpcRequest(
+                Guid.NewGuid().ToString("N"),
+                FixedAction.QueryAudit,
+                null, null, null, null, Environment.UserName));
+            AuditBox.Text = response.Ok ? (response.Message ?? "") : $"{response.ErrorCode}: {response.Message}";
+        }
+        catch (Exception ex)
+        {
+            AuditBox.Text = ex.Message;
         }
     }
 
@@ -113,6 +199,9 @@ public partial class MainWindow : Window
                 null, null, null, null, Environment.UserName));
 
             StatusText.Text = response.Ok ? "已连接" : response.Message ?? "错误";
+            MetaText.Text = response.Message ?? "";
+            _sharedProtection = (response.Message ?? "").Contains("share=True", StringComparison.OrdinalIgnoreCase);
+
             if (response.Plan is null)
             {
                 PlanText.Text = "当前无计划";
@@ -129,7 +218,7 @@ public partial class MainWindow : Window
             if (p.Status == PlanStatus.Countdown && _lastShownCode != p.TaskCode)
             {
                 _lastShownCode = p.TaskCode;
-                _countdown ??= new CountdownWindow(p.TaskCode, p.ExecuteAt ?? DateTimeOffset.Now);
+                _countdown ??= new CountdownWindow(p.TaskCode, p.ExecuteAt ?? DateTimeOffset.Now, _sharedProtection);
                 if (!_countdown.IsVisible)
                     _countdown.Show();
             }
