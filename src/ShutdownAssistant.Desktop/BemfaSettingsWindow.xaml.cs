@@ -56,25 +56,14 @@ public partial class BemfaSettingsWindow : Window
         }
     }
 
-    private async void Simulate_Click(object sender, RoutedEventArgs e)
+    private void ShowExamples_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            var response = await _ipc.SendAsync(new IpcRequest(
-                Guid.NewGuid().ToString("N"),
-                FixedAction.ScheduleDelay,
-                null,
-                2,
-                null,
-                null,
-                "bemfa-sim"));
-            StatusText.Text = response.Ok
-                ? $"模拟投递成功：{response.Plan?.TaskCode} @ {response.Plan?.ExecuteAt:HH:mm:ss}"
-                : $"失败：{response.ErrorCode} {response.Message}";
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"服务未连接：{ex.Message}";
-        }
+        MessageBox.Show(this,
+            "本窗口只展示示例，不会发送指令或创建计划。\n\n" +
+            "4　查询关机状态（建议用它测试连接）\n" +
+            "3 30　预约 30 分钟后关机\n" +
+            "5　取消当前计划\n\n" +
+            "请通过巴法云命令主题发送。真实模式下，预约会实际关机。",
+            "巴法云指令示例", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

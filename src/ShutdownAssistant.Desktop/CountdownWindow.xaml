@@ -1,5 +1,6 @@
 <Window x:Class="ShutdownAssistant.Desktop.CountdownWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Icon="Assets/ShutdownAssistant.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="关机倒计时" Height="300" Width="420"
         WindowStartupLocation="CenterScreen" Topmost="True" ResizeMode="NoResize"

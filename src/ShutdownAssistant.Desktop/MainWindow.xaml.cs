@@ -134,7 +134,13 @@ public partial class MainWindow : Window
     }
 
     private async void Immediate_Click(object sender, RoutedEventArgs e)
-        => await SendAsync(FixedAction.ScheduleImmediate);
+    {
+        var confirm = MessageBox.Show(this,
+            "确定开始 30 秒倒计时？真实模式下电脑将关机，请先保存文件。模拟模式只记录结果。",
+            "立即关机", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (confirm == MessageBoxResult.Yes)
+            await SendAsync(FixedAction.ScheduleImmediate);
+    }
 
     private async void DelayCustom_Click(object sender, RoutedEventArgs e)
     {

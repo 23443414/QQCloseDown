@@ -1,5 +1,6 @@
 <Window x:Class="ShutdownAssistant.Desktop.AccessSettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Icon="Assets/ShutdownAssistant.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="QQ 接入设置" Height="620" Width="560"
         WindowStartupLocation="CenterOwner"

@@ -1,5 +1,6 @@
 ﻿<Window x:Class="ShutdownAssistant.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Icon="Assets/ShutdownAssistant.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Windows 关机助手" Height="700" Width="920"
         MinHeight="560" MinWidth="820"

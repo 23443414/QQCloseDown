@@ -6,16 +6,20 @@ namespace ShutdownAssistant.Desktop;
 public sealed class TrayIconHost : IDisposable
 {
     private readonly NotifyIcon _icon;
+    private readonly System.Drawing.Icon _trayImage;
     private readonly Window _window;
 
     public TrayIconHost(Window window)
     {
         _window = window;
+        using var iconStream = System.Windows.Application.GetResourceStream(
+            new Uri("pack://application:,,,/Assets/ShutdownAssistant.ico")).Stream;
+        _trayImage = new System.Drawing.Icon(iconStream, SystemInformation.SmallIconSize);
         _icon = new NotifyIcon
         {
             Text = "Windows 关机助手",
-            Visible = true,
-            Icon = System.Drawing.SystemIcons.Application
+            Icon = _trayImage,
+            Visible = true
         };
         _icon.DoubleClick += (_, _) => ShowMainWindow();
         _icon.ContextMenuStrip = new ContextMenuStrip();
@@ -49,5 +53,9 @@ public sealed class TrayIconHost : IDisposable
         _window.Focus();
     }
 
-    public void Dispose() => _icon.Dispose();
+    public void Dispose()
+    {
+        _icon.Dispose();
+        _trayImage.Dispose();
+    }
 }

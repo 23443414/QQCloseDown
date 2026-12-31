@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using ShutdownAssistant.Contracts;
 using ShutdownAssistant.Desktop.Services;
 using WpfTextBox = System.Windows.Controls.TextBox;
-using WpfRadioButton = System.Windows.Controls.RadioButton;
 using WpfTextBlock = System.Windows.Controls.TextBlock;
 using WpfTextWrapping = System.Windows.TextWrapping;
 using WpfThickness = System.Windows.Thickness;
@@ -15,8 +14,6 @@ public partial class WizardWindow : Window
 {
     private int _step;
     private readonly WpfTextBox _nameBox = new() { Text = "书房电脑", Margin = new WpfThickness(0, 8, 0, 0) };
-    private readonly WpfRadioButton _localOnly = new() { Content = "仅使用本机定时（推荐）", IsChecked = true, Margin = new WpfThickness(0, 8, 0, 0) };
-    private readonly WpfRadioButton _laterPhone = new() { Content = "安装后配置 iPhone 控制", Margin = new WpfThickness(0, 4, 0, 0) };
     private readonly WpfTextBlock _status = new() { TextWrapping = WpfTextWrapping.Wrap, Margin = new WpfThickness(0, 12, 0, 0) };
 
     public WizardWindow()
@@ -47,24 +44,22 @@ public partial class WizardWindow : Window
                 });
                 break;
             case 1:
-                TitleText.Text = "命名电脑并选择模式";
+                TitleText.Text = "为这台电脑命名";
                 StepPanel.Children.Add(new WpfTextBlock { Text = "电脑显示名" });
                 StepPanel.Children.Add(_nameBox);
-                StepPanel.Children.Add(_localOnly);
-                StepPanel.Children.Add(_laterPhone);
                 StepPanel.Children.Add(new WpfTextBlock
                 {
                     Margin = new WpfThickness(0, 12, 0, 0),
                     TextWrapping = WpfTextWrapping.Wrap,
-                    Text = "默认开启模拟模式：倒计时与日志会运行，但不会真正关机。"
+                    Text = "每台电脑使用不同的名称，方便区分。本机定时可离线使用，也可以稍后在“远程接入”中配置手机控制。"
                 });
                 break;
             default:
-                TitleText.Text = "两分钟模拟预约";
+                TitleText.Text = "准备完成设置";
                 StepPanel.Children.Add(new WpfTextBlock
                 {
                     TextWrapping = WpfTextWrapping.Wrap,
-                    Text = "点击下一步将预约 2 分钟后的模拟关机。可在主界面取消。完成后会标记向导已完成。"
+                    Text = "点击“完成”保存电脑名称，不会创建关机计划。\n\n想试用定时？先在“安全设置”中开启模拟模式，再到“本机定时”预约 2 分钟。"
                 });
                 StepPanel.Children.Add(_status);
                 break;
@@ -87,7 +82,7 @@ public partial class WizardWindow : Window
         }
 
         NextButton.IsEnabled = false;
-        _status.Text = "正在保存设备名并预约模拟关机…";
+        _status.Text = "正在保存电脑名称…";
         try
         {
             var ipc = new DesktopIpc();
@@ -101,22 +96,6 @@ public partial class WizardWindow : Window
             if (!rename.Ok)
             {
                 _status.Text = $"命名失败：{rename.ErrorCode} {rename.Message}\n请先启动后台服务再试。";
-                NextButton.IsEnabled = true;
-                return;
-            }
-
-            var response = await ipc.SendAsync(new IpcRequest(
-                Guid.NewGuid().ToString("N"),
-                FixedAction.ScheduleDelay,
-                null,
-                2,
-                null,
-                null,
-                "wizard"));
-
-            if (!response.Ok)
-            {
-                _status.Text = $"失败：{response.ErrorCode} {response.Message}\n请先启动后台服务再试。";
                 NextButton.IsEnabled = true;
                 return;
             }

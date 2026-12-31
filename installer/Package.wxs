@@ -12,6 +12,8 @@
            Compressed="yes">
     <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
     <MediaTemplate EmbedCab="yes" />
+    <Icon Id="ShutdownAssistant.exe" SourceFile="..\src\ShutdownAssistant.Desktop\Assets\ShutdownAssistant.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ShutdownAssistant.exe" />
 
     <Feature Id="Main" Title="Shutdown Assistant" Level="1">
       <ComponentGroupRef Id="ServiceFiles" />
@@ -48,6 +50,8 @@
       <Shortcut Id="DesktopShortcut"
                 Name="Windows 关机助手"
                 Target="[DesktopDir]ShutdownAssistant.Desktop.exe"
+                Icon="ShutdownAssistant.exe"
+                IconIndex="0"
                 WorkingDirectory="DesktopDir" />
       <RemoveFolder Id="RemoveAppMenu" On="uninstall" />
       <RegistryValue Root="HKCU"

@@ -1,5 +1,6 @@
 <Window x:Class="ShutdownAssistant.Desktop.BemfaSettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Icon="Assets/ShutdownAssistant.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="巴法云接入设置" Height="560" Width="560"
         WindowStartupLocation="CenterOwner"
@@ -25,7 +26,7 @@
 
           <StackPanel Style="{StaticResource ActionRow}">
             <Button Content="保存配置" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
-            <Button Content="模拟投递" Style="{StaticResource GhostButton}" Click="Simulate_Click"/>
+            <Button Content="查看指令示例" Style="{StaticResource GhostButton}" Click="ShowExamples_Click"/>
           </StackPanel>
           <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" Margin="0,14,0,0"/>
         </StackPanel>
