@@ -10,3 +10,4 @@ tmp/
 **/secrets.json
 appsettings.*.local.json
 artifacts/
+*.msi

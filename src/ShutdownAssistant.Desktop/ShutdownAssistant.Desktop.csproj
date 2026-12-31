@@ -3,6 +3,7 @@
     <ProjectReference Include="..\ShutdownAssistant.Contracts\ShutdownAssistant.Contracts.csproj" />
     <ProjectReference Include="..\ShutdownAssistant.Ipc\ShutdownAssistant.Ipc.csproj" />
     <ProjectReference Include="..\ShutdownAssistant.QQ\ShutdownAssistant.QQ.csproj" />
+    <ProjectReference Include="..\ShutdownAssistant.Bemfa\ShutdownAssistant.Bemfa.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

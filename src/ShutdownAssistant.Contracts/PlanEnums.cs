@@ -43,5 +43,6 @@ public enum FixedAction
     SetSimulationMode = 7,
     EnableRealShutdown = 8,
     BeginPairing = 9,
-    ListMembers = 10
+    ListMembers = 10,
+    EnterMaintenance = 11
 }

@@ -31,7 +31,12 @@
                  Text="默认模拟：到点只写日志。真实关机仅影响之后新建的计划。"/>
 
       <Separator Margin="0,12"/>
-      <Button Content="QQ 接入设置" Margin="0,8,0,0" Padding="10,6" HorizontalAlignment="Left" Click="Access_Click"/>
+      <TextBlock Text="远程入口" FontWeight="SemiBold"/>
+      <WrapPanel Margin="0,8,0,0">
+        <Button Content="QQ 接入设置" Margin="0,0,8,8" Padding="10,6" Click="Access_Click"/>
+        <Button Content="巴法云设置" Margin="0,0,8,8" Padding="10,6" Click="Bemfa_Click"/>
+        <Button Content="进入维护模式" Margin="0,0,8,8" Padding="10,6" Click="Maintain_Click"/>
+      </WrapPanel>
     </StackPanel>
   </DockPanel>
 </Window>

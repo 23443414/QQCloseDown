@@ -13,6 +13,7 @@ public sealed class RequestHandler(
     MemberRepository members,
     PlanStateMachine stateMachine,
     PairingSession pairing,
+    MaintenanceMode maintenance,
     ILogger<RequestHandler> log)
 {
     public const string DefaultDeviceId = "local-device";
@@ -21,6 +22,9 @@ public sealed class RequestHandler(
     {
         try
         {
+            if (maintenance.IsActive && request.Action is not FixedAction.EnterMaintenance and not FixedAction.QueryStatus)
+                return Fail(request, "MAINTENANCE", "Service is in maintenance mode.");
+
             return request.Action switch
             {
                 FixedAction.ScheduleImmediate => ScheduleImmediate(request),
@@ -33,6 +37,7 @@ public sealed class RequestHandler(
                 FixedAction.EnableRealShutdown => SetSimulation(request, simulation: false),
                 FixedAction.BeginPairing => BeginPairing(request),
                 FixedAction.ListMembers => ListMembers(request),
+                FixedAction.EnterMaintenance => EnterMaintenance(request),
                 _ => Fail(request, "UNKNOWN_ACTION", "Unsupported action.")
             };
         }
@@ -146,6 +151,13 @@ public sealed class RequestHandler(
             ? "暂无成员"
             : string.Join("; ", list.Select(m => $"{m.SubjectId}:{m.Role}"));
         return new IpcResponse(request.RequestId, true, null, text, null);
+    }
+
+    private IpcResponse EnterMaintenance(IpcRequest request)
+    {
+        if (!maintenance.TryEnter(out var reason))
+            return Fail(request, reason ?? "MAINTENANCE_BLOCKED", "Cannot enter maintenance now.");
+        return new IpcResponse(request.RequestId, true, null, "maintenance", null);
     }
 
     private static PlanSnapshot? Snapshot(Plan? plan) =>

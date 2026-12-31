@@ -4,3 +4,16 @@
 
 - 设计：`docs/superpowers/specs/`
 - 计划：`docs/superpowers/plans/`
+
+## 开发运行
+
+```powershell
+dotnet test
+dotnet run --project src/ShutdownAssistant.Service
+dotnet run --project src/ShutdownAssistant.Desktop
+```
+
+## 安装
+
+- 开发机：管理员运行 `scripts/install-local.ps1`
+- MSI：`scripts/build-installer.ps1 win-x64`

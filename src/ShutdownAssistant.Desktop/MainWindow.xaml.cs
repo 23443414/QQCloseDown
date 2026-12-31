@@ -64,6 +64,24 @@ public partial class MainWindow : Window
         win.ShowDialog();
     }
 
+    private void Bemfa_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new BemfaSettingsWindow { Owner = this };
+        win.ShowDialog();
+    }
+
+    private async void Maintain_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = MessageBox.Show(
+            "进入维护模式将暂停远程与新预约，并备份数据库。确定？",
+            "维护模式",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes)
+            return;
+        await SendAsync(FixedAction.EnterMaintenance);
+    }
+
     private async Task SendAsync(FixedAction action, int? delayMinutes = null)
     {
         try
