@@ -1,5 +1,12 @@
-tmp/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
 .superpowers/
-*.pid
-.DS_Store
-Thumbs.db
+tmp/
+*.pfx
+**/secrets.json
+appsettings.*.local.json
+artifacts/
